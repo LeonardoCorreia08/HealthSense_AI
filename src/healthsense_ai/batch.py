@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 import logging
 
+from healthsense_ai.config import STUDENT_ID
 from healthsense_ai.storage import HourlyAggregate, Reading, session_scope
 
 logger = logging.getLogger("healthsense.batch")
@@ -47,7 +48,7 @@ def run_batch(hours: int = 24) -> dict:
                 existing.minimum = min(values)
                 existing.maximum = max(values)
 
-    result = {"student_id": "1619", "window_hours": hours, "readings": len(readings), "aggregates": len(groups)}
+    result = {"student_id": STUDENT_ID, "window_hours": hours, "readings": len(readings), "aggregates": len(groups)}
     logger.info("BATCH_COMPLETED %s", result)
     return result
 
