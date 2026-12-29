@@ -88,22 +88,22 @@ const views = {
   overview: {
     label: "Visão geral",
     title: 'Bom dia. <span>Ambientes sob controle.</span>',
-    description: "Acompanhe as medições das salas e veja quando algo sair do padrão."
+    description: "Veja as medições das salas e os avisos sobre valores fora do normal."
   },
   rooms: {
     label: "Ambientes",
     title: 'Ambientes <span>monitorados.</span>',
-    description: "Veja as medições mais recentes de cada sala."
+    description: "Veja os valores medidos em cada sala."
   },
   alerts: {
     label: "Alertas",
     title: 'Alertas <span>fora do padrão.</span>',
-    description: "Acompanhe as anomalias identificadas pelo modelo Análise automática."
+    description: "Veja quais medições ficaram fora do normal."
   },
   readings: {
     label: "Leituras dos sensores",
     title: 'Leituras <span>dos sensores.</span>',
-    description: "Veja as medições recebidas e o resultado da análise automática."
+    description: "Confira os valores enviados pelos sensores e veja o resultado da análise."
   }
 };
 
