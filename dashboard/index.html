@@ -16,51 +16,51 @@
     <aside class="sidebar">
       <a class="brand" href="/" aria-label="HealthSense AI início">
         <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span><strong>HealthSense</strong><small>AI ENVIRONMENTAL INTELLIGENCE</small></span>
+        <span><strong>HealthSense</strong><small>MONITORAMENTO AMBIENTAL</small></span>
       </a>
-      <div class="workspace-label">WORKSPACE</div>
+      <div class="workspace-label">MENU</div>
       <nav class="nav-list" aria-label="Navegação principal">
         <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Visão geral</a>
         <a class="nav-item" href="#rooms"><span class="nav-icon">⌂</span> Ambientes</a>
-        <a class="nav-item" href="#alerts"><span class="nav-icon">⌁</span> Alertas de IA <span class="nav-count" id="nav-alert-count">0</span></a>
-        <a class="nav-item" href="#readings"><span class="nav-icon">▤</span> Telemetria</a>
+        <a class="nav-item" href="#alerts"><span class="nav-icon">⌁</span> Alertas <span class="nav-count" id="nav-alert-count">0</span></a>
+        <a class="nav-item" href="#readings"><span class="nav-icon">▤</span> Leituras dos sensores</a>
       </nav>
       <div class="sidebar-bottom">
-        <div class="sidebar-note"><span class="pulse-dot"></span><div><strong>Demonstração conectada</strong><small>API pública · SQLite · IA</small></div></div>
+        <div class="sidebar-note"><span class="pulse-dot"></span><div><strong>Demonstração online</strong><small>Dados de exemplo</small></div></div>
         <div class="profile"><div class="avatar">HS</div><div><strong>HealthSense Lab</strong><small id="student-id-label">ID 1619</small></div><span class="profile-more">•••</span></div>
       </div>
     </aside>
     <main class="main-content" id="overview">
       <header class="topbar">
         <div class="breadcrumbs">HealthSense AI <span>/</span> <strong>Visão geral</strong></div>
-        <div class="topbar-right"><span class="live-indicator"><i></i> ATUALIZAÇÃO AUTOMÁTICA</span><span class="top-date" id="current-date">--</span></div>
+        <div class="topbar-right"><span class="live-indicator"><i></i> ATUALIZA SOZINHO</span><span class="top-date" id="current-date">--</span></div>
       </header>
       <section class="welcome-row">
-        <div><div class="eyebrow">CENTRAL DE INTELIGÊNCIA AMBIENTAL</div><h1>Bom dia. <span>Ambientes sob controle.</span></h1><p>Visibilidade contínua das condições ambientais e dos sinais de anomalia.</p></div>
+        <div><div class="eyebrow">ACOMPANHAMENTO DOS AMBIENTES</div><h1>Bom dia. <span>Ambientes sob controle.</span></h1><p>Visibilidade contínua das condições ambientais e dos sinais de anomalia.</p></div>
         <div class="system-status"><span class="status-orb"></span><div><strong id="system-status">Verificando sistema</strong><small id="last-update">Aguardando dados da API</small></div></div>
       </section>
       <section class="kpi-grid" aria-label="Indicadores principais">
         <article class="kpi-card"><div class="kpi-top"><span>Leituras processadas</span><span class="kpi-icon blue">⌁</span></div><div class="kpi-value" id="kpi-readings">—</div><div class="kpi-foot">Eventos persistidos no banco</div></article>
         <article class="kpi-card"><div class="kpi-top"><span>Ambientes monitorados</span><span class="kpi-icon teal">⌂</span></div><div class="kpi-value" id="kpi-rooms">—</div><div class="kpi-foot">Salas com telemetria recebida</div></article>
-        <article class="kpi-card"><div class="kpi-top"><span>Anomalias detectadas</span><span class="kpi-icon orange">⌁</span></div><div class="kpi-value" id="kpi-anomalies">—</div><div class="kpi-foot">Classificações do Isolation Forest</div></article>
-        <article class="kpi-card"><div class="kpi-top"><span>Eventos na DLQ</span><span class="kpi-icon violet">◇</span></div><div class="kpi-value" id="kpi-dlq">—</div><div class="kpi-foot">Payloads inválidos isolados</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Anomalias detectadas</span><span class="kpi-icon orange">⌁</span></div><div class="kpi-value" id="kpi-anomalies">—</div><div class="kpi-foot">Encontradas pela análise automática</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Mensagens com erro</span><span class="kpi-icon violet">◇</span></div><div class="kpi-value" id="kpi-dlq">—</div><div class="kpi-foot">Payloads inválidos isolados</div></article>
       </section>
       <section class="content-grid">
         <div class="panel rooms-panel" id="rooms">
-          <div class="panel-heading"><div><div class="eyebrow">MAPA OPERACIONAL</div><h2>Ambientes monitorados</h2></div><span class="subtle-tag" id="room-count">0 ambientes</span></div>
+          <div class="panel-heading"><div><div class="eyebrow">AMBIENTES</div><h2>Ambientes monitorados</h2></div><span class="subtle-tag" id="room-count">0 ambientes</span></div>
           <div class="room-grid" id="room-grid"><div class="empty-state">Aguardando as primeiras leituras dos sensores.</div></div>
         </div>
         <div class="panel insight-panel" id="alerts">
-          <div class="panel-heading"><div><div class="eyebrow">MACHINE LEARNING</div><h2>Insights de IA</h2></div><span class="ai-badge">✦ AI</span></div>
+          <div class="panel-heading"><div><div class="eyebrow">ANÁLISE AUTOMÁTICA</div><h2>Alertas encontrados</h2></div><span class="ai-badge">IA</span></div>
           <div id="alert-list" class="alert-list"><div class="empty-state">Nenhuma anomalia registrada.</div></div>
-          <div class="model-foot"><span class="model-dot"></span> Isolation Forest <span class="model-separator">·</span> linha de base sintética</div>
+          <div class="model-foot"><span class="model-dot"></span> Análise automática <span class="model-separator">·</span> comparação com os valores de exemplo</div>
         </div>
       </section>
       <section class="panel readings-panel" id="readings">
-        <div class="panel-heading"><div><div class="eyebrow">STREAMING</div><h2>Telemetria recente</h2></div><span class="subtle-tag">Últimos eventos</span></div>
-        <div class="table-wrap"><table><thead><tr><th>AMBIENTE</th><th>INDICADOR</th><th>VALOR</th><th>ANÁLISE IA</th><th>HORÁRIO</th></tr></thead><tbody id="readings-body"><tr><td colspan="5" class="empty-state">Aguardando telemetria...</td></tr></tbody></table></div>
+        <div class="panel-heading"><div><div class="eyebrow">LEITURAS RECENTES</div><h2>Leituras dos sensores recente</h2></div><span class="subtle-tag">Últimos eventos</span></div>
+        <div class="table-wrap"><table><thead><tr><th>AMBIENTE</th><th>INDICADOR</th><th>VALOR</th><th>RESULTADO</th><th>HORÁRIO</th></tr></thead><tbody id="readings-body"><tr><td colspan="5" class="empty-state">Aguardando medições dos sensores...</td></tr></tbody></table></div>
       </section>
-      <footer class="footer"><span>HEALTHSENSE AI <b>·</b> V1.0.0</span><span>Dados simulados para demonstração técnica. Não é sistema de diagnóstico ou certificação ambiental.</span><span id="footer-student">ID 1619</span></footer>
+      <footer class="footer"><span>HEALTHSENSE AI <b>·</b> V1.0.0</span><span>Dados de exemplo. Não use este sistema para diagnósticos ou decisões de saúde.</span><span id="footer-student">ID 1619</span></footer>
     </main>
   </div>
   <script src="/assets/app.js" defer></script>
