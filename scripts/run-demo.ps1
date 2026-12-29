@@ -20,16 +20,16 @@ do {
     Start-Sleep -Seconds 2
     docker compose ps --status running --services | Out-Null
     try {
-        $health = Invoke-RestMethod -Uri "http://localhost:8080/health" -TimeoutSec 3
+        $health = Invoke-RestMethod -Uri "http://localhost:8081/health" -TimeoutSec 3
         if ($health.status -eq "ok") { break }
     } catch { }
 } while ((Get-Date) -lt $deadline)
 if ($health.status -ne "ok") { throw "API não ficou saudável dentro do prazo" }
 
 Write-Host "[4/7] Capturando curl -v HTTP 200 e HTTP 400..."
-cmd.exe /d /c "chcp 65001>nul & curl.exe -v http://localhost:8080/health > evidence\generated\curl_health_200_1619.txt 2>&1"
+cmd.exe /d /c "chcp 65001>nul & curl.exe -v http://localhost:8081/health > evidence\generated\curl_health_200_1619.txt 2>&1"
 $invalid = '{"event_id":"short","student_id":"1619","device_id":"hs-device-1619-waiting-room","room_id":"waiting-room","metric":"temperature","value":"quente","unit":"°C","observed_at":"2026-12-29T12:00:00Z"}'
-$invalidOutput = (& curl.exe -v -X POST http://localhost:8080/api/v1/validate -H "Content-Type: application/json" --data-binary $invalid 2>&1 | Out-String)
+$invalidOutput = (& curl.exe -v -X POST http://localhost:8081/api/v1/validate -H "Content-Type: application/json" --data-binary $invalid 2>&1 | Out-String)
 [System.IO.File]::WriteAllText("evidence\generated\curl_validation_400_1619.txt", $invalidOutput, [System.Text.UTF8Encoding]::new($false))
 
 Write-Host "[5/7] Publicando o cenário: quatro leituras, duplicado e inválido..."
@@ -40,8 +40,8 @@ if ($LASTEXITCODE -ne 0) { throw "pipeline não atingiu as contagens esperadas" 
 
 Write-Host "[6/7] Capturando log de processamento, DLQ e resposta JSON..."
 cmd.exe /d /c "chcp 65001>nul & docker compose logs --no-color --no-log-prefix consumer > evidence\generated\logs_processamento_1619.txt 2>&1"
-curl.exe -sS http://localhost:8080/api/v1/summary -o evidence\generated\resumo_local_1619.json
-curl.exe -sS http://localhost:8080/api/v1/dead-letter -o evidence\generated\dlq_1619.json
+curl.exe -sS http://localhost:8081/api/v1/summary -o evidence\generated\resumo_local_1619.json
+curl.exe -sS http://localhost:8081/api/v1/dead-letter -o evidence\generated\dlq_1619.json
 
 Write-Host "[7/7] Evidências do container..."
 docker history healthsense-ai:1.0.0 | Out-File -Encoding utf8 evidence\generated\docker_history_1619.txt
