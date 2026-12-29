@@ -1,28 +1,12 @@
 services:
   - type: web
-    name: healthsense-ai-api
+    name: healthsense-ai
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    startCommand: uvicorn healthsense_ai.api:app --host 0.0.0.0 --port $PORT
-    envVars:
-      - key: PYTHONPATH
-        value: /app/src
-      - key: STUDENT_ID
-        value: "1619"
-      - key: DATABASE_URL
-        sync: false
-      - key: ANOMALY_CONTAMINATION
-        value: "0.03"
-  - type: worker
-    name: healthsense-ai-consumer
-    runtime: docker
-    plan: starter
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    startCommand: python -m healthsense_ai.consumer
+    startCommand: python -m healthsense_ai.service
     envVars:
       - key: PYTHONPATH
         value: /app/src
