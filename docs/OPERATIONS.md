@@ -20,15 +20,11 @@ O broker local aceita conexões anônimas e publica a porta somente em 127.0.0.1
 
 ### 1.2 Nuvem — quando a atividade exigir URL pública
 
-A arquitetura planejada utiliza:
-- Render Web Service: API e dashboard;
-- Render Background Worker: consumidor MQTT;
-- Supabase: PostgreSQL gerenciado;
-- EMQX Cloud: broker MQTT com autenticação e TLS.
+A arquitetura sem custo adicional utiliza um único Render Web Service Free, que executa API/dashboard e consumidor MQTT no mesmo processo; Supabase Free para PostgreSQL; e EMQX Serverless dentro das cotas gratuitas. Não será criado Background Worker pago.
 
 A nuvem não é necessária para o software funcionar. Ela é necessária quando a rubrica exigir endpoint público, serviços gerenciados ou evidência de execução remota.
 
-**Não é necessário criar outra conta Render por causa do HealthSense AI.** A mesma conta/workspace usada no Lab 4 pode hospedar outros serviços. O HealthSense deve ter recursos próprios, sem substituir o serviço do Lab 4. A API e o consumidor ficam separados para isolamento.
+**Não é necessário criar outra conta Render por causa do HealthSense AI.** A mesma conta/workspace usada no Lab 4 pode hospedar outros serviços. O HealthSense deve ter um serviço próprio chamado healthsense-ai, sem substituir o serviço do Lab 4. API e consumidor executam no mesmo serviço gratuito para evitar cobrança de worker. O Render Free suspende o serviço após 15 minutos sem tráfego de entrada; durante a suspensão a conexão MQTT também cai. Essa configuração serve para demonstração sob demanda, não para monitoramento 24/7.
 
 ---
 
@@ -225,11 +221,9 @@ O workflow de falha controlada, se mantido, serve somente para demonstrar uma ex
 
 ### 7.1 Render — mesma conta do Lab 4
 
-Entre na mesma conta Render usada no Lab 4 e selecione o mesmo workspace, se disponível. O render.yaml define dois serviços:
-- healthsense-ai-api: Web Service para API/dashboard;
-- healthsense-ai-consumer: Background Worker para conexão contínua ao MQTT.
+Entre na mesma conta Render usada no Lab 4 e selecione o mesmo workspace, se disponível. O render.yaml define somente um serviço: healthsense-ai, Web Service Free. O comando python -m healthsense_ai.service inicia a API e o consumidor MQTT no mesmo processo. Não crie Background Worker.
 
-Crie os recursos do HealthSense com esses nomes, sem substituir nem alterar iot-lab4-1619. O Render permite vários serviços no mesmo workspace; cada serviço tem seu próprio consumo de computação. O worker é um recurso pago. Consulte os valores atuais antes de ativá-lo:
+Crie os recursos do HealthSense com esses nomes, sem substituir nem alterar iot-lab4-1619. O Render permite vários serviços no mesmo workspace; cada serviço tem seu próprio consumo de computação. O plano selecionado é Free; não aceite upgrade nem crie recursos pagos. Consulte os limites atuais:
 
 - https://render.com/pricing
 - https://render.com/docs/blueprint-spec
@@ -253,7 +247,8 @@ No Serverless:
 2. crie usuário e senha em Authentication;
 3. use MQTT sobre TLS na porta 8883;
 4. configure o tópico healthsense/1619/telemetry;
-5. armazene credenciais somente nas variáveis protegidas do Render.
+5. armazene credenciais somente nas variáveis protegidas do Render;
+6. acompanhe a cota gratuita: 1 milhão de minutos de sessão, 1 GB de tráfego e 1 milhão de ações de regras por mês.
 
 Serverless exige TLS e autenticação; a porta padrão MQTT/TLS é 8883:
 
