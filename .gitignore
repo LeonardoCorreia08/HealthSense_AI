@@ -28,3 +28,7 @@ evidence/generated/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Ferramenta local de captura de evidências (não faz parte do projeto)
+/capturar_evidencias.ps1
+/evidence/*.zip
