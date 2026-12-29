@@ -1,50 +1,102 @@
 # HealthSense AI
 
-Plataforma demonstrativa de monitoramento ambiental para hospitais, clínicas e laboratórios usando IoT, MQTT, IA, processamento em streaming e batch, API REST e nuvem.
+O HealthSense AI acompanha as condições de salas de hospitais, clínicas e laboratórios. Ele recebe medições de sensores e mostra quando algum valor está fora do padrão.
 
-> O HealthSense AI monitora condições ambientais e infraestrutura. Não coleta dados de pacientes, não realiza diagnóstico e não substitui instrumentos certificados, protocolos sanitários ou avaliação profissional. Os limites usados na demonstração são parâmetros didáticos configuráveis, não normas clínicas ou regulatórias.
+O sistema usa dados de exemplo. Não acompanha pacientes, não faz diagnósticos e não substitui equipamentos profissionais.
 
-## Capacidades
+## O que ele acompanha
 
-- Telemetria simulada: temperatura, umidade relativa, CO₂, PM2.5, ruído e luminosidade.
-- MQTT QoS 1 com ACK manual somente depois do commit no banco.
-- Idempotência por `event_id` e isolamento de payloads inválidos em Dead Letter Queue (DLQ).
-- PostgreSQL para eventos, tentativas, alertas e agregações.
-- Detecção de anomalias não supervisionada por Isolation Forest.
-- API REST stateless e dashboard web.
-- Processamento streaming e agregação batch.
-- Docker Compose, CI e publicação de imagem versionada no GHCR.
+- Temperatura e umidade do ar.
+- Quantidade de CO2.
+- Poeira no ar (PM2.5).
+- Barulho e iluminação.
+- Alertas quando uma medição parece diferente das demais.
 
-## Início rápido
+## Como funciona
 
-1. Copie `.env.example` para `.env` e defina uma senha local para PostgreSQL.
-2. Execute `docker compose up -d --build db mqtt api consumer`.
-3. Execute o cenário demonstrativo: `docker compose run --rm simulator --once`.
-4. Consulte `http://localhost:8080` e `http://localhost:8080/api/v1/summary`.
+1. Um simulador cria medições parecidas com as de sensores reais.
+2. As medições são enviadas pelo MQTT, um sistema usado para trocar mensagens entre equipamentos.
+3. O programa confere os dados e evita guardar a mesma medição duas vezes.
+4. Mensagens com erro ficam separadas para consulta.
+5. O PostgreSQL guarda as medições.
+6. A análise com inteligência artificial procura valores fora do padrão.
+7. A API e o painel mostram os resultados.
 
-No Windows, use `scripts/run-demo.ps1` para gerar a demonstração e as evidências de execução.
+O projeto também tem uma rotina Batch, que reúne várias medições e calcula resumos.
 
-## Endpoints
+## Acessar o painel
 
-- `GET /health` — verificação de saúde e conectividade com o banco.
-- `GET /api/v1/summary` — resumo consolidado de salas, leituras, alertas, duplicados e eventos na DLQ.
-- `GET /api/v1/readings` — histórico de telemetria.
-- `GET /api/v1/alerts` — alertas ambientais.
-- `GET /api/v1/dead-letter` — eventos inválidos isolados.
-- `GET /api/v1/aggregates` — agregações produzidas pelo processo batch.
-- `POST /api/v1/validate` — validação de entrada sem persistência, útil para demonstrar HTTP 200 e 400.
+Painel público: https://healthsense-ai-p8cf.onrender.com
 
-## Documentação
+Endereços da API:
 
-- [Arquitetura e decisões](docs/ARCHITECTURE.md)
-- [Custos e estratégia de nuvem](docs/COSTS.md)
-- [Operação e evidências](docs/OPERATIONS.md)
-- [Roteiro do relatório final](docs/REPORT_GUIDE.md)
+- `/health` — informa se o sistema está funcionando.
+- `/api/v1/summary` — mostra os totais.
+- `/api/v1/readings` — lista as medições.
+- `/api/v1/alerts` — lista os alertas.
+- `/api/v1/dead-letter` — mostra as mensagens com erro.
+- `/api/v1/aggregates` — mostra os resumos calculados.
+- `/docs` — permite testar a API.
 
-## Identificação acadêmica
+## Executar no computador
 
-A configuração de exemplo usa `STUDENT_ID=1619` como identificador provisório. A rubrica da entrega final solicita os quatro últimos dígitos do telefone/celular; confirme e ajuste `STUDENT_ID` antes de produzir as evidências definitivas. Use apenas quatro dígitos, nunca o número completo.
+Você precisa ter o Docker Desktop instalado.
 
-## Licença
+1. Abra o PowerShell na pasta do projeto.
+2. Crie o arquivo de configuração:
 
-MIT.
+```powershell
+Copy-Item .env.example .env
+```
+
+3. Abra o arquivo `.env` e informe uma senha local para o PostgreSQL.
+4. Inicie os serviços:
+
+```powershell
+docker compose up --build -d db mqtt api consumer
+```
+
+5. Abra o painel em http://localhost:8080.
+
+Para executar a demonstração completa no Windows:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+.\scripts\run-demo.ps1
+.\scripts\check-evidence.ps1
+```
+
+O primeiro comando libera os scripts somente na janela atual do PowerShell.
+
+Para desligar os serviços sem apagar os dados:
+
+```powershell
+docker compose down
+```
+
+Para desligar e apagar também os dados locais:
+
+```powershell
+docker compose down -v
+```
+
+## Testes
+
+Com Python instalado, execute:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest -v
+```
+
+O GitHub Actions também executa os testes e verifica a imagem Docker quando há alterações no projeto.
+
+## Identificação
+
+O identificador configurado como exemplo é `1619`. Confira o número solicitado pela atividade antes de entregar e ajuste `STUDENT_ID`, se necessário.
+
+## Sobre a versão pública
+
+A versão gratuita publicada no Render serve para demonstrar o painel e a API com dados de exemplo. O teste completo de MQTT, PostgreSQL, mensagens repetidas, mensagens inválidas e processamento em lote é feito localmente com Docker Compose.
+
+O plano gratuito pode pausar o site quando não há acesso por algum tempo. Por isso, ele serve para apresentação e testes, mas não para monitoramento contínuo.
