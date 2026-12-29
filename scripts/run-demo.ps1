@@ -1,10 +1,15 @@
 $ErrorActionPreference = "Stop"
 
+# Sempre executar a partir da raiz do repositório, mesmo quando chamado por outro diretório.
+$repoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $repoRoot
+$evidenceDir = Join-Path $repoRoot "evidence\generated"
+
 if (-not (Test-Path .\.env)) {
     throw "Arquivo .env não encontrado. Copie .env.example para .env e defina POSTGRES_PASSWORD antes de continuar."
 }
 
-New-Item -ItemType Directory -Force -Path .\evidence\generated | Out-Null
+New-Item -ItemType Directory -Force -Path $evidenceDir | Out-Null
 
 Write-Host "[1/7] Limpando volumes da execução anterior..."
 docker compose down -v
@@ -29,7 +34,7 @@ if ($health.status -ne "ok") { throw "API não ficou saudável dentro do prazo" 
 Write-Host "[4/7] Capturando curl -v HTTP 200 e HTTP 400..."
 cmd.exe /d /c "chcp 65001>nul & curl.exe -v http://localhost:8080/health > evidence\generated\curl_health_200_1619.txt 2>&1"
 $invalid = '{"event_id":"short","student_id":"1619","device_id":"hs-device-1619-waiting-room","room_id":"waiting-room","metric":"temperature","value":"quente","unit":"°C","observed_at":"2026-12-29T12:00:00Z"}'
-$invalidPayloadPath = "evidence\generated\payload_invalid_1619.json"
+$invalidPayloadPath = Join-Path $evidenceDir "payload_invalid_1619.json"
 [System.IO.File]::WriteAllText($invalidPayloadPath, $invalid, [System.Text.UTF8Encoding]::new($false))
 cmd.exe /d /c "chcp 65001>nul & curl.exe -sS -i -H Content-Type:application/json --data-binary @evidence\generated\payload_invalid_1619.json http://localhost:8080/api/v1/validate > evidence\generated\curl_validation_400_1619.txt 2>&1"
 if ($LASTEXITCODE -ne 0) { throw "captura da validação HTTP 400 falhou" }
