@@ -54,7 +54,7 @@ function renderReadings(items) {
     return;
   }
   $("readings-body").innerHTML = items.slice(0, 12).map(item =>
-    "<tr><td class="room-cell">" + item.room_id + "</td><td>" +
+    '<tr><td class="room-cell">' + item.room_id + '</td><td>' +
     (metricNames[item.metric] || item.metric) + '</td><td class="value-cell">' + formatValue(item) +
     '</td><td><span class="' + (item.anomaly ? "ai-warn" : "ai-normal") + '">' +
     (item.anomaly ? "Anomalia" : "Dentro da linha de base") +

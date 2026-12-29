@@ -1,6 +1,5 @@
 """API REST stateless e dashboard do HealthSense AI."""
 
-import os
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,10 +29,6 @@ DASHBOARD_DIR = Path(__file__).resolve().parents[2] / "dashboard"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    if os.getenv("HEALTHSENSE_DEMO_SEED", "false").lower() == "true":
-        from healthsense_ai.demo_seed import seed_demo_data_if_empty
-
-        seed_demo_data_if_empty()
     yield
 
 

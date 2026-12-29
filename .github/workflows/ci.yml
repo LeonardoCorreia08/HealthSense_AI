@@ -37,6 +37,8 @@ jobs:
         run: ruff check src tests
       - name: Verificar sintaxe
         run: python -m compileall -q src tests scripts
+      - name: Verificar sintaxe JavaScript do dashboard
+        run: node --check dashboard/assets/app.js
       - name: Testes automatizados
         run: pytest -v
       - name: Construir imagem versionada
