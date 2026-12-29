@@ -1,8 +1,8 @@
 """Contratos e validação dos eventos de telemetria."""
 
-from datetime import datetime, timezone
-from enum import StrEnum
 import math
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -43,7 +43,7 @@ class TelemetryEvent(BaseModel):
     def timestamp_must_include_timezone(cls, value: datetime) -> datetime:
         if value.tzinfo is None:
             raise ValueError("observed_at deve conter fuso horário")
-        return value.astimezone(timezone.utc)
+        return value.astimezone(UTC)
 
     @field_validator("student_id")
     @classmethod
