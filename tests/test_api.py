@@ -49,3 +49,22 @@ def test_dashboard_is_served():
         response = client.get("/")
     assert response.status_code == 200
     assert "HealthSense AI" in response.text
+
+
+
+def test_public_demo_seed_populates_summary_once(monkeypatch):
+    monkeypatch.setenv("HEALTHSENSE_DEMO_SEED", "true")
+
+    with TestClient(app) as client:
+        response = client.get("/api/v1/summary")
+
+    assert response.status_code == 200
+    summary = response.json()
+    assert summary["total_attempts"] == 6
+    assert summary["readings_processed"] == 4
+    assert summary["duplicates"] == 1
+    assert summary["invalid"] == 1
+    assert summary["dead_letter_queue"] == 1
+    assert summary["active_rooms"] == 3
+    assert summary["anomalies_detected"] == 1
+    assert summary["alerts"] == 1
