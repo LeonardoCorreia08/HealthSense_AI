@@ -2,13 +2,25 @@
   <img src="assets/instituto-hardware-br.webp" alt="Instituto Hardware BR" width="250">
   <br><br>
   <img src="assets/simbolo-projeto.webp" alt="Símbolo do projeto" width="560">
-  <h1>HealthSense AI</h1>
+  <h1>Projeto Final Integrador - HealthSense AI</h1>
   <p><strong>Identificação: 1619</strong></p>
 </div>
 
 ## Módulo 4 - Computação em Nuvem
 
 **Módulo 4.7 - Projeto Final Integrador: Arquitetura Completa em Nuvem**
+
+Este é o projeto final do Módulo 4. Ele reúne em uma única aplicação os conhecimentos trabalhados nas atividades anteriores.
+
+## Diferença entre este projeto e o Lab 4
+
+O **Lab 4** apresenta atividades práticas separadas: API REST, publicação no Render, Docker e troca de mensagens MQTT.
+
+O **HealthSense AI** é a entrega integradora do Módulo 4.7. Ele amplia essas experiências e reúne sensores simulados, recebimento de mensagens, armazenamento, processamento, análise de medições e um painel para acompanhar os ambientes.
+
+O HealthSense AI não é apenas uma cópia do Lab 4: é uma aplicação diferente, com mais partes trabalhando juntas.
+
+- [Abrir o Lab 4 - Atividades práticas](https://github.com/LeonardoCorreia08/lab1-api-rest-1619)
 
 ## Sobre o projeto
 
