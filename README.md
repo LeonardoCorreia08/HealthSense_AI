@@ -18,11 +18,11 @@ O sistema usa dados de exemplo. Não acompanha pacientes, não faz diagnósticos
 2. As medições são enviadas pelo MQTT, um sistema usado para trocar mensagens entre equipamentos.
 3. O programa confere os dados e evita guardar a mesma medição duas vezes.
 4. Mensagens com erro ficam separadas para consulta.
-5. O PostgreSQL guarda as medições.
+5. O banco de dados PostgreSQL guarda as medições.
 6. A análise com inteligência artificial procura valores fora do padrão.
-7. A API e o painel mostram os resultados.
+7. A API (endereço usado por outros programas para consultar os dados) e o painel mostram os resultados.
 
-O projeto também tem uma rotina Batch, que reúne várias medições e calcula resumos.
+O projeto também reúne várias medições de uma vez e calcula resumos. Esse processo é chamado de processamento em lote.
 
 ## Acessar o painel
 
