@@ -8,6 +8,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+LABEL org.opencontainers.image.source="https://github.com/LeonardoCorreia08/HealthSense_AI" \\
+      org.opencontainers.image.description="HealthSense AI - Projeto Final Integrador de IoT e IA"
+
 # Dependências são instaladas numa camada anterior à cópia do código para
 # aproveitar o cache quando apenas os módulos da aplicação forem alterados.
 COPY requirements.txt ./requirements.txt
