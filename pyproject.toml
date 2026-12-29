@@ -1,7 +1,7 @@
 [project]
 name = "healthsense-ai"
 version = "1.0.0"
-description = "Environmental IoT monitoring with MQTT, Isolation Forest and cloud APIs"
+description = "Sistema que acompanha as condições dos ambientes usando sensores e análise automática"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
