@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from healthsense_ai.batch import run_batch
 from healthsense_ai.processing import process_payload
@@ -15,7 +15,7 @@ def test_batch_creates_hourly_aggregates():
             "metric": "temperature",
             "value": value,
             "unit": "°C",
-            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "observed_at": datetime.now(UTC).isoformat(),
         })
 
     result = run_batch(hours=24)
