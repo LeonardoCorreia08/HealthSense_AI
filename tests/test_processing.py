@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from healthsense_ai.processing import process_payload
 from healthsense_ai.storage import Alert, DeadLetter, EventAttempt, Reading, session_scope
@@ -15,7 +15,7 @@ def valid_event(event_id="hs-1619-test-0001", metric="temperature", value=22.5):
         "metric": metric,
         "value": value,
         "unit": "°C" if metric == "temperature" else "ppm",
-        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "observed_at": datetime.now(UTC).isoformat(),
     }
 
 
