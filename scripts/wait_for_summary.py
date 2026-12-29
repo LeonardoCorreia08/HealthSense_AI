@@ -6,7 +6,7 @@ import time
 import urllib.error
 import urllib.request
 
-URL = "http://localhost:8080/api/v1/summary"
+URL = "http://localhost:8081/api/v1/summary"
 EXPECTED = {
     "total_attempts": 6,
     "readings_processed": 4,
