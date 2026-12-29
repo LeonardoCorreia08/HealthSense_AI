@@ -1,8 +1,8 @@
 """API REST stateless e dashboard do HealthSense AI."""
 
+import os
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
