@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import json
 import logging
 import random
 import time
 import uuid
+from datetime import UTC, datetime
 
 import paho.mqtt.client as mqtt
 
@@ -21,7 +21,6 @@ from healthsense_ai.config import (
     MQTT_USERNAME,
     STUDENT_ID,
 )
-from healthsense_ai.schemas import Metric
 
 logger = logging.getLogger("healthsense.simulator")
 ROOMS = ("waiting-room", "nursing-station", "medicine-storage")
@@ -48,7 +47,7 @@ def make_event(metric: str | None = None, room_id: str | None = None, value: flo
     room = room_id or random.choice(ROOMS)
     low, high = NORMAL_VALUES[selected_metric]
     measured = value if value is not None else round(random.uniform(low, high), 2)
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    now = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
     return {
         "schema_version": "1.0",
         "event_id": f"hs-{STUDENT_ID}-{uuid.uuid4().hex}",
