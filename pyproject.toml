@@ -1,0 +1,19 @@
+[project]
+name = "healthsense-ai"
+version = "1.0.0"
+description = "Environmental IoT monitoring with MQTT, Isolation Forest and cloud APIs"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
