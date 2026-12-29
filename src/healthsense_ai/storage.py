@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from datetime import datetime
+from pathlib import Path
 
 from sqlalchemy import (
     DateTime,
@@ -106,6 +107,10 @@ _SessionLocal = None
 def configure_database(url: str = DATABASE_URL) -> None:
     """Configura a conexão. Usada também pelos testes para isolar o banco."""
     global _engine, _SessionLocal
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    if url.startswith("sqlite:///") and ":memory:" not in url:
+        Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     if _engine is not None:
         _engine.dispose()
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
