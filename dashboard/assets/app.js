@@ -50,14 +50,14 @@ function renderAlerts(items) {
 
 function renderReadings(items) {
   if (!items.length) {
-    $("readings-body").innerHTML = '<tr><td colspan="5" class="empty-state">Aguardando telemetria...</td></tr>';
+    $("readings-body").innerHTML = '<tr><td colspan="5" class="empty-state">Aguardando medições dos sensores...</td></tr>';
     return;
   }
   $("readings-body").innerHTML = items.slice(0, 12).map(item =>
     '<tr><td class="room-cell">' + item.room_id + '</td><td>' +
     (metricNames[item.metric] || item.metric) + '</td><td class="value-cell">' + formatValue(item) +
     '</td><td><span class="' + (item.anomaly ? "ai-warn" : "ai-normal") + '">' +
-    (item.anomaly ? "Anomalia" : "Dentro da linha de base") +
+    (item.anomaly ? "Anomalia" : "Normal") +
     "</span></td><td>" + formatTime(item.observed_at) + "</td></tr>").join("");
 }
 
@@ -88,22 +88,22 @@ const views = {
   overview: {
     label: "Visão geral",
     title: 'Bom dia. <span>Ambientes sob controle.</span>',
-    description: "Visibilidade contínua das condições ambientais e dos sinais de anomalia."
+    description: "Acompanhe as medições das salas e veja quando algo sair do padrão."
   },
   rooms: {
     label: "Ambientes",
     title: 'Ambientes <span>monitorados.</span>',
-    description: "Consulte as salas monitoradas e os indicadores ambientais mais recentes."
+    description: "Veja as medições mais recentes de cada sala."
   },
   alerts: {
-    label: "Alertas de IA",
-    title: 'Alertas de IA <span>e anomalias.</span>',
-    description: "Acompanhe as anomalias identificadas pelo modelo Isolation Forest."
+    label: "Alertas",
+    title: 'Alertas <span>fora do padrão.</span>',
+    description: "Acompanhe as anomalias identificadas pelo modelo Análise automática."
   },
   readings: {
-    label: "Telemetria",
-    title: 'Telemetria <span>ambiental.</span>',
-    description: "Consulte os eventos recebidos, seus valores e a classificação da inteligência artificial."
+    label: "Leituras dos sensores",
+    title: 'Leituras <span>dos sensores.</span>',
+    description: "Veja as medições recebidas e o resultado da análise automática."
   }
 };
 
