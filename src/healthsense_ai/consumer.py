@@ -21,6 +21,21 @@ from healthsense_ai.processing import process_payload
 logger = logging.getLogger("healthsense.consumer")
 
 
+def handle_message(client: mqtt.Client, message) -> dict:
+    """Persiste a mensagem e só então envia PUBACK em QoS 1/2."""
+    result = process_payload(message.payload, topic=message.topic)
+    if message.qos >= 1:
+        ack_result = client.ack(message.mid, message.qos)
+        if ack_result != mqtt.MQTT_ERR_SUCCESS:
+            raise RuntimeError(f"falha ao enviar ACK MQTT: {ack_result}")
+    logger.info(
+        "EVENT_ACKED event_id=%s status=%s qos=%s mid=%s anomaly=%s severity=%s",
+        result.get("event_id") or "unknown", result["status"], message.qos, message.mid,
+        result.get("anomaly", False), result.get("severity", "n/a"),
+    )
+    return result
+
+
 def build_client() -> mqtt.Client:
     client = mqtt.Client(
         callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
@@ -51,21 +66,7 @@ def build_client() -> mqtt.Client:
 
     def on_message(client, userdata, message):
         try:
-            result = process_payload(message.payload, topic=message.topic)
-            # process_payload retorna somente depois que a transação SQL foi commitada.
-            if message.qos >= 1:
-                ack_result = client.ack(message.mid, message.qos)
-                if ack_result != mqtt.MQTT_ERR_SUCCESS:
-                    raise RuntimeError(f"falha ao enviar ACK MQTT: {ack_result}")
-            logger.info(
-                "EVENT_ACKED event_id=%s status=%s qos=%s mid=%s anomaly=%s severity=%s",
-                result.get("event_id") or "unknown",
-                result["status"],
-                message.qos,
-                message.mid,
-                result.get("anomaly", False),
-                result.get("severity", "n/a"),
-            )
+            handle_message(client, message)
         except Exception:
             # Sem ACK: encerra a conexão. Com sessão persistente e QoS 1 o broker
             # poderá entregar novamente a mensagem que não recebeu PUBACK.
