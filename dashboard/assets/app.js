@@ -84,6 +84,82 @@ async function refresh() {
   }
 }
 
+const views = {
+  overview: {
+    label: "Visão geral",
+    title: 'Bom dia. <span>Ambientes sob controle.</span>',
+    description: "Visibilidade contínua das condições ambientais e dos sinais de anomalia."
+  },
+  rooms: {
+    label: "Ambientes",
+    title: 'Ambientes <span>monitorados.</span>',
+    description: "Consulte as salas monitoradas e os indicadores ambientais mais recentes."
+  },
+  alerts: {
+    label: "Alertas de IA",
+    title: 'Alertas de IA <span>e anomalias.</span>',
+    description: "Acompanhe as anomalias identificadas pelo modelo Isolation Forest."
+  },
+  readings: {
+    label: "Telemetria",
+    title: 'Telemetria <span>ambiental.</span>',
+    description: "Consulte os eventos recebidos, seus valores e a classificação da inteligência artificial."
+  }
+};
+
+function activateView(viewName) {
+  const view = views[viewName] ? viewName : "overview";
+  const config = views[view];
+  const main = document.querySelector(".main-content");
+  const heading = document.querySelector(".welcome-row h1");
+  const description = document.querySelector(".welcome-row p");
+  const breadcrumb = document.querySelector(".breadcrumbs strong");
+  const kpiGrid = document.querySelector(".kpi-grid");
+  const contentGrid = document.querySelector(".content-grid");
+  const roomsPanel = $("rooms");
+  const alertsPanel = $("alerts");
+  const readingsPanel = document.querySelector(".readings-panel");
+
+  main.dataset.view = view;
+  heading.innerHTML = config.title;
+  description.textContent = config.description;
+  breadcrumb.textContent = config.label;
+
+  kpiGrid.hidden = view !== "overview";
+  contentGrid.hidden = view === "readings";
+  roomsPanel.hidden = !["overview", "rooms"].includes(view);
+  alertsPanel.hidden = !["overview", "alerts"].includes(view);
+  readingsPanel.hidden = !["overview", "readings"].includes(view);
+
+  document.querySelectorAll(".nav-item").forEach((link) => {
+    const active = link.getAttribute("href") === "#" + view;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+const navItems = document.querySelectorAll(".nav-item");
+navItems.forEach((link) => {
+  link.addEventListener("click", (event) => {
+    const view = link.getAttribute("href").slice(1);
+    if (!views[view]) return;
+    event.preventDefault();
+    if (window.location.hash !== "#" + view) {
+      window.history.pushState({view}, "", "#" + view);
+    }
+    activateView(view);
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+});
+
+function restoreViewFromLocation() {
+  activateView(window.location.hash.slice(1) || "overview");
+}
+window.addEventListener("popstate", restoreViewFromLocation);
+window.addEventListener("hashchange", restoreViewFromLocation);
+
 $("current-date").textContent = new Date().toLocaleDateString("pt-BR", {day:"2-digit", month:"short", year:"numeric"});
+restoreViewFromLocation();
 refresh();
 setInterval(refresh, 8000);
