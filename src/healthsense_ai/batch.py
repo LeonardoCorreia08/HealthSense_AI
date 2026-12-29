@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
-from datetime import datetime, timedelta, timezone
 import logging
+from collections import defaultdict
+from datetime import UTC, datetime, timedelta
 
 from healthsense_ai.config import STUDENT_ID
 from healthsense_ai.storage import HourlyAggregate, Reading, session_scope
@@ -14,13 +14,13 @@ logger = logging.getLogger("healthsense.batch")
 
 
 def run_batch(hours: int = 24) -> dict:
-    since = datetime.now(timezone.utc) - timedelta(hours=hours)
+    since = datetime.now(UTC) - timedelta(hours=hours)
     groups: dict[tuple[datetime, str, str], list[float]] = defaultdict(list)
 
     with session_scope() as session:
         readings = session.query(Reading).filter(Reading.observed_at >= since).all()
         for reading in readings:
-            bucket = reading.observed_at.astimezone(timezone.utc).replace(
+            bucket = reading.observed_at.astimezone(UTC).replace(
                 minute=0, second=0, microsecond=0
             )
             groups[(bucket, reading.room_id, reading.metric)].append(reading.value)
