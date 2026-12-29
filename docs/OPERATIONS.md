@@ -44,16 +44,16 @@ python scripts/wait_for_summary.py
 docker compose logs --no-color consumer
 ```
 
-Dashboard: http://localhost:8080  
-API docs: http://localhost:8080/docs  
-Health: http://localhost:8080/health  
-Resumo: http://localhost:8080/api/v1/summary
+Dashboard: http://localhost:8081  
+API docs: http://localhost:8081/docs  
+Health: http://localhost:8081/health  
+Resumo: http://localhost:8081/api/v1/summary
 
 Batch horário:
 
 ```powershell
 docker compose --profile batch run --rm batch
-curl.exe http://localhost:8080/api/v1/aggregates
+curl.exe http://localhost:8081/api/v1/aggregates
 ```
 
 ## 5. Evidências exigidas na rubrica
