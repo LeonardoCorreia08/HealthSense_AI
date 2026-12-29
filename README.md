@@ -84,15 +84,43 @@ docker compose up --build -d db mqtt api consumer
 
 5. Abra o painel em [http://localhost:8080](http://localhost:8080).
 
-Para executar o teste completo no Windows:
+Para executar o teste completo no Windows sem scripts auxiliares:
+
+1. Abra o PowerShell na pasta do projeto, prepare a pasta de resultados e inicie os serviços:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-.\scripts\run-demo.ps1
-.\scripts\check-evidence.ps1
+New-Item -ItemType Directory -Force evidence\generated | Out-Null
+docker compose down -v
+docker compose up --build -d db mqtt api consumer
+curl.exe -v http://localhost:8080/health
 ```
 
-O primeiro comando libera a execução dos scripts somente na janela atual do PowerShell. O segundo executa o teste e o terceiro confere se os arquivos de resultado foram criados.
+2. Em uma janela do PowerShell, acompanhe os registros do consumidor:
+
+```powershell
+docker compose logs -f consumer
+```
+
+Espere aparecer a confirmação de conexão MQTT (`MQTT_SUBSCRIBED`). Deixe essa janela aberta.
+
+3. Em outra janela do PowerShell, envie as seis mensagens de teste:
+
+```powershell
+docker compose run --rm -T simulator
+```
+
+4. Depois que o envio terminar, guarde os registros e consulte os resultados:
+
+```powershell
+docker compose logs --no-color --no-log-prefix consumer | Out-File -Encoding utf8 evidence\generated\logs_processamento_1619.txt
+curl.exe -sS http://localhost:8080/api/v1/summary -o evidence\generated\resumo_local_1619.json
+curl.exe -sS http://localhost:8080/api/v1/dead-letter -o evidence\generated\dlq_1619.json
+docker history healthsense-ai:1.0.0 | Out-File -Encoding utf8 evidence\generated\docker_history_1619.txt
+docker exec healthsense-api whoami | Out-File -Encoding utf8 evidence\generated\container_user_1619.txt
+docker compose --profile batch run --rm batch | Out-File -Encoding utf8 evidence\generated\batch_1619.txt
+```
+
+Confira o arquivo `resumo_local_1619.json`: o teste esperado registra quatro medições processadas, uma repetida e uma mensagem na fila de erro. Os resultados também podem ser consultados pelos endereços da API descritos acima.
 
 Para desligar os serviços:
 
