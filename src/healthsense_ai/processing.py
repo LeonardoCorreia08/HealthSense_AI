@@ -38,7 +38,6 @@ def process_payload(payload: bytes | str | dict, topic: str = "") -> dict:
     """
     raw = _raw_text(payload)
     decoded = None
-    parse_error = None
     try:
         decoded = json.loads(raw)
         event = TelemetryEvent.model_validate(decoded)
