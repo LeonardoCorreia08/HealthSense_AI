@@ -39,9 +39,28 @@ $invalidPayloadPath = Join-Path $evidenceDir "payload_invalid_1619.json"
 cmd.exe /d /c "chcp 65001>nul & curl.exe -sS -i -H Content-Type:application/json --data-binary @evidence\generated\payload_invalid_1619.json http://localhost:8080/api/v1/validate > evidence\generated\curl_validation_400_1619.txt 2>&1"
 if ($LASTEXITCODE -ne 0) { throw "captura da validação HTTP 400 falhou" }
 
+Write-Host "[5/7] Aguardando o consumidor assinar o tópico MQTT..."
+$subscriptionDeadline = (Get-Date).AddSeconds(60)
+$consumerReady = $false
+do {
+    $consumerLogSnapshot = (& docker compose logs --no-color --no-log-prefix consumer 2>&1 | Out-String)
+    if ($consumerLogSnapshot -match "MQTT_SUBSCRIBED") {
+        $consumerReady = $true
+        break
+    }
+    Start-Sleep -Seconds 2
+} while ((Get-Date) -lt $subscriptionDeadline)
+if (-not $consumerReady) {
+    [System.IO.File]::WriteAllText((Join-Path $evidenceDir "logs_consumer_startup_1619.txt"), $consumerLogSnapshot, [System.Text.UTF8Encoding]::new($false))
+    throw "consumer não confirmou assinatura MQTT em 60 segundos; consulte evidence\generated\logs_consumer_startup_1619.txt"
+}
+
 Write-Host "[5/7] Publicando o cenário: quatro leituras, duplicado e inválido..."
 cmd.exe /d /c "chcp 65001>nul & docker compose run --rm -T simulator > evidence\generated\logs_ingestao_1619.txt 2>&1"
-if ($LASTEXITCODE -ne 0) { throw "simulador falhou" }
+if ($LASTEXITCODE -ne 0) {
+    Get-Content (Join-Path $evidenceDir "logs_ingestao_1619.txt")
+    throw "simulador falhou; consulte evidence\generated\logs_ingestao_1619.txt"
+}
 python .\scripts\wait_for_summary.py
 if ($LASTEXITCODE -ne 0) { throw "pipeline não atingiu as contagens esperadas" }
 
