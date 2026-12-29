@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: healthsense-ai-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    startCommand: uvicorn healthsense_ai.api:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHONPATH
+        value: /app/src
+      - key: STUDENT_ID
+        value: "1619"
+      - key: DATABASE_URL
+        sync: false
+      - key: ANOMALY_CONTAMINATION
+        value: "0.03"
+  - type: worker
+    name: healthsense-ai-consumer
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    startCommand: python -m healthsense_ai.consumer
+    envVars:
+      - key: PYTHONPATH
+        value: /app/src
+      - key: STUDENT_ID
+        value: "1619"
+      - key: DATABASE_URL
+        sync: false
+      - key: MQTT_HOST
+        sync: false
+      - key: MQTT_PORT
+        value: "8883"
+      - key: MQTT_TLS
+        value: "true"
+      - key: MQTT_USERNAME
+        sync: false
+      - key: MQTT_PASSWORD
+        sync: false
+      - key: MQTT_TOPIC
+        value: healthsense/1619/telemetry
+      - key: ANOMALY_CONTAMINATION
+        value: "0.03"

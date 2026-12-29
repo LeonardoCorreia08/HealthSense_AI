@@ -1,0 +1,46 @@
+name: HealthSense AI — CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, sintaxe, testes e imagem Docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Instalar dependências de desenvolvimento
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+      - name: Verificar estilo
+        run: ruff check src tests
+      - name: Verificar sintaxe
+        run: python -m compileall -q src tests scripts
+      - name: Testes automatizados
+        run: pytest -v
+      - name: Construir imagem versionada
+        run: docker build --tag healthsense-ai:1.0.0 .
+      - name: Verificar execução sem root
+        run: |
+          docker run --rm --entrypoint sh healthsense-ai:1.0.0 -c 'test "$(id -u)" = "10001"'

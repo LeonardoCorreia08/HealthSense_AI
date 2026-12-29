@@ -1,0 +1,106 @@
+name: healthsense-ai
+
+x-app-build: &app-build
+  context: .
+  dockerfile: Dockerfile
+
+x-app-environment: &app-environment
+  STUDENT_ID: ${STUDENT_ID:-1619}
+  DATABASE_URL: postgresql+psycopg://healthsense:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@db:5432/healthsense
+  MQTT_HOST: mqtt
+  MQTT_PORT: "1883"
+  MQTT_TLS: "false"
+  MQTT_TOPIC: healthsense/${STUDENT_ID:-1619}/telemetry
+  LOG_LEVEL: INFO
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: healthsense-db
+    environment:
+      POSTGRES_DB: healthsense
+      POSTGRES_USER: healthsense
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    volumes:
+      - healthsense-postgres:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthsense -d healthsense"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: healthsense-mqtt
+    command: ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - healthsense-mqtt-data:/mosquitto/data
+    ports:
+      - "127.0.0.1:1883:1883"
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -p 1883 -t healthsense/healthcheck -m ok"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    image: healthsense-ai:1.0.0
+    build: *app-build
+    container_name: healthsense-api
+    command: ["uvicorn", "healthsense_ai.api:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment: *app-environment
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  consumer:
+    image: healthsense-ai:1.0.0
+    build: *app-build
+    container_name: healthsense-consumer
+    command: ["python", "-m", "healthsense_ai.consumer"]
+    environment: *app-environment
+    depends_on:
+      db:
+        condition: service_healthy
+      mqtt:
+        condition: service_healthy
+    restart: unless-stopped
+
+  simulator:
+    image: healthsense-ai:1.0.0
+    build: *app-build
+    container_name: healthsense-simulator
+    command: ["python", "-m", "healthsense_ai.simulator", "--once"]
+    environment: *app-environment
+    depends_on:
+      mqtt:
+        condition: service_healthy
+    profiles: [demo]
+
+  batch:
+    image: healthsense-ai:1.0.0
+    build: *app-build
+    container_name: healthsense-batch
+    command: ["python", "-m", "healthsense_ai.batch", "--hours", "24"]
+    environment: *app-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: [batch]
+
+volumes:
+  healthsense-postgres:
+  healthsense-mqtt-data:
