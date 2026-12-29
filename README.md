@@ -1,46 +1,60 @@
-# HealthSense AI
+<div align="center">
+  <img src="assets/instituto-hardware-br.webp" alt="Instituto Hardware BR" width="250">
+  <br><br>
+  <img src="assets/simbolo-projeto.webp" alt="Símbolo do projeto" width="560">
+  <h1>HealthSense AI</h1>
+  <p><strong>Identificação: 1619</strong></p>
+</div>
 
-O HealthSense AI acompanha as condições de salas de hospitais, clínicas e laboratórios. Ele recebe medições de sensores e mostra quando algum valor está fora do padrão.
+## Módulo 4 - Computação em Nuvem
 
-O sistema usa dados de exemplo. Não acompanha pacientes, não faz diagnósticos e não substitui equipamentos profissionais.
+**Módulo 4.7 - Projeto Final Integrador: Arquitetura Completa em Nuvem**
 
-## O que ele acompanha
+## Sobre o projeto
+
+O HealthSense AI acompanha as condições de salas de hospitais, clínicas e laboratórios. Ele recebe informações de sensores e mostra quando alguma medição está fora do padrão.
+
+O projeto usa dados de exemplo. Não acompanha pacientes, não faz diagnósticos e não substitui equipamentos profissionais.
+
+## O que é acompanhado
 
 - Temperatura e umidade do ar.
-- Quantidade de CO2.
+- Quantidade de CO₂.
 - Poeira no ar (PM2.5).
 - Barulho e iluminação.
-- Alertas quando uma medição parece diferente das demais.
+- Avisos quando uma medição sai do padrão esperado.
 
 ## Como funciona
 
-1. Um simulador cria medições parecidas com as de sensores reais.
-2. As medições são enviadas pelo MQTT, um sistema usado para trocar mensagens entre equipamentos.
-3. O programa confere os dados e evita guardar a mesma medição duas vezes.
+1. Um programa cria medições parecidas com as de sensores.
+2. As medições são enviadas pelo MQTT, usado para trocar mensagens entre equipamentos.
+3. O sistema confere os dados e não registra a mesma medição duas vezes.
 4. Mensagens com erro ficam separadas para consulta.
-5. O banco de dados PostgreSQL guarda as medições.
-6. A análise com inteligência artificial procura valores fora do padrão.
-7. A API (endereço usado por outros programas para consultar os dados) e o painel mostram os resultados.
+5. O banco de dados guarda as medições.
+6. A análise procura valores fora do padrão.
+7. O painel e a API mostram os resultados.
 
-O projeto também reúne várias medições de uma vez e calcula resumos. Esse processo é chamado de processamento em lote.
+O sistema também reúne várias medições e calcula resumos.
 
 ## Acessar o painel
 
-Painel público: https://healthsense-ai-p8cf.onrender.com
+[**Abrir o painel HealthSense AI**](https://healthsense-ai-p8cf.onrender.com)
 
-Endereços da API:
+A API também pode ser consultada pelos endereços abaixo:
 
-- `/health` — informa se o sistema está funcionando.
-- `/api/v1/summary` — mostra os totais.
-- `/api/v1/readings` — lista as medições.
-- `/api/v1/alerts` — lista os alertas.
-- `/api/v1/dead-letter` — mostra as mensagens com erro.
-- `/api/v1/aggregates` — mostra os resumos calculados.
-- `/docs` — permite testar a API.
+| Endereço | Para que serve |
+|---|---|
+| `/health` | Mostra se o sistema está funcionando. |
+| `/api/v1/summary` | Mostra os totais das medições. |
+| `/api/v1/readings` | Lista as medições recebidas. |
+| `/api/v1/alerts` | Lista os avisos encontrados. |
+| `/api/v1/dead-letter` | Mostra mensagens que tinham erro. |
+| `/api/v1/aggregates` | Mostra os resumos calculados. |
+| `/docs` | Permite testar a API. |
 
 ## Executar no computador
 
-Você precisa ter o Docker Desktop instalado.
+É necessário ter o Docker Desktop instalado.
 
 1. Abra o PowerShell na pasta do projeto.
 2. Crie o arquivo de configuração:
@@ -49,16 +63,16 @@ Você precisa ter o Docker Desktop instalado.
 Copy-Item .env.example .env
 ```
 
-3. Abra o arquivo `.env` e informe uma senha local para o PostgreSQL.
+3. Abra o arquivo `.env` e informe uma senha local para o banco de dados.
 4. Inicie os serviços:
 
 ```powershell
 docker compose up --build -d db mqtt api consumer
 ```
 
-5. Abra o painel em http://localhost:8080.
+5. Abra o painel em [http://localhost:8080](http://localhost:8080).
 
-Para executar a demonstração completa no Windows:
+Para executar o teste completo no Windows:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
@@ -66,9 +80,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\scripts\check-evidence.ps1
 ```
 
-O primeiro comando libera os scripts somente na janela atual do PowerShell.
+O primeiro comando libera a execução dos scripts somente na janela atual do PowerShell. O segundo executa o teste e o terceiro confere se os arquivos de resultado foram criados.
 
-Para desligar os serviços sem apagar os dados:
+Para desligar os serviços:
 
 ```powershell
 docker compose down
@@ -82,21 +96,21 @@ docker compose down -v
 
 ## Testes
 
-Com Python instalado, execute:
+Com o Python instalado, execute:
 
 ```powershell
 python -m pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-O GitHub Actions também executa os testes e verifica a imagem Docker quando há alterações no projeto.
+O GitHub Actions também executa os testes sempre que há alterações no projeto.
 
 ## Identificação
 
-O identificador configurado como exemplo é `1619`. Confira o número solicitado pela atividade antes de entregar e ajuste `STUDENT_ID`, se necessário.
+O número usado neste projeto é `1619`. Confira se ele corresponde ao número solicitado na atividade antes de entregar.
 
-## Sobre a versão pública
+## Sobre a versão publicada
 
-A versão gratuita publicada no Render serve para demonstrar o painel e a API com dados de exemplo. O teste completo de MQTT, PostgreSQL, mensagens repetidas, mensagens inválidas e processamento em lote é feito localmente com Docker Compose.
+A versão gratuita no Render apresenta o painel e a API com dados de exemplo. O teste completo, com MQTT, banco de dados, mensagens repetidas e mensagens inválidas, é executado no computador com Docker.
 
-O plano gratuito pode pausar o site quando não há acesso por algum tempo. Por isso, ele serve para apresentação e testes, mas não para monitoramento contínuo.
+No plano gratuito, o site pode pausar quando fica sem acesso por algum tempo. Os dados locais de demonstração também podem ser recriados quando o serviço inicia. Por isso, essa versão é indicada para apresentação e testes, não para monitoramento contínuo.
