@@ -1,8 +1,7 @@
 """API REST stateless e dashboard do HealthSense AI."""
 
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
-import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -64,7 +63,7 @@ def health():
         "version": APP_VERSION,
         "student_id": STUDENT_ID,
         "database": "connected",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
     }
 
 
