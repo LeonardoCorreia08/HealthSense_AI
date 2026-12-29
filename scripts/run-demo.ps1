@@ -29,8 +29,8 @@ if ($health.status -ne "ok") { throw "API não ficou saudável dentro do prazo" 
 Write-Host "[4/7] Capturando curl -v HTTP 200 e HTTP 400..."
 cmd.exe /d /c "chcp 65001>nul & curl.exe -v http://localhost:8080/health > evidence\generated\curl_health_200_1619.txt 2>&1"
 $invalid = '{"event_id":"short","student_id":"1619","device_id":"hs-device-1619-waiting-room","room_id":"waiting-room","metric":"temperature","value":"quente","unit":"°C","observed_at":"2026-12-29T12:00:00Z"}'
-$env:HEALTHSENSE_INVALID = $invalid
-cmd.exe /d /c "chcp 65001>nul & curl.exe -v -X POST http://localhost:8080/api/v1/validate -H ""Content-Type: application/json"" --data-binary "%HEALTHSENSE_INVALID%" > evidence\generated\curl_validation_400_1619.txt 2>&1"
+$invalidOutput = (& curl.exe -v -X POST http://localhost:8080/api/v1/validate -H "Content-Type: application/json" --data-binary $invalid 2>&1 | Out-String)
+[System.IO.File]::WriteAllText("evidence\generated\curl_validation_400_1619.txt", $invalidOutput, [System.Text.UTF8Encoding]::new($false))
 
 Write-Host "[5/7] Publicando o cenário: quatro leituras, duplicado e inválido..."
 cmd.exe /d /c "chcp 65001>nul & docker compose run --rm -T simulator > evidence\generated\logs_ingestao_1619.txt 2>&1"
