@@ -21,8 +21,8 @@ Defina `POSTGRES_PASSWORD` com uma senha local aleatória. Não comite o arquivo
 ## 3. Executar a demonstração completa
 
 ```powershell
-.scriptsun-demo.ps1
-.scriptscheck-evidence.ps1
+.\scripts\run-demo.ps1
+.\scripts\check-evidence.ps1
 ```
 
 O script recria os volumes locais, inicia PostgreSQL, Mosquitto, API e consumidor, envia 4 leituras válidas, republica uma com o mesmo `event_id`, envia uma inválida, aguarda a conclusão e captura evidências.
