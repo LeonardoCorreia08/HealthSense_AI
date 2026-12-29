@@ -12,16 +12,6 @@
 
 Este é o projeto final do Módulo 4. Ele reúne em uma única aplicação os conhecimentos trabalhados nas atividades anteriores.
 
-## Diferença entre este projeto e o Lab 4
-
-O **Lab 4** apresenta atividades práticas separadas: API REST, publicação no Render, Docker e troca de mensagens MQTT.
-
-O **HealthSense AI** é a entrega integradora do Módulo 4.7. Ele amplia essas experiências e reúne sensores simulados, recebimento de mensagens, armazenamento, processamento, análise de medições e um painel para acompanhar os ambientes.
-
-O HealthSense AI não é apenas uma cópia do Lab 4: é uma aplicação diferente, com mais partes trabalhando juntas.
-
-- [Abrir o Lab 4 - Atividades práticas](https://github.com/LeonardoCorreia08/lab1-api-rest-1619)
-
 ## Sobre o projeto
 
 O HealthSense AI acompanha as condições de salas de hospitais, clínicas e laboratórios. Ele recebe informações de sensores e mostra quando alguma medição está fora do padrão.
@@ -63,6 +53,22 @@ A API também pode ser consultada pelos endereços abaixo:
 | `/api/v1/dead-letter` | Mostra mensagens que tinham erro. |
 | `/api/v1/aggregates` | Mostra os resumos calculados. |
 | `/docs` | Permite testar a API. |
+
+
+## Imagem Docker no registry
+
+O GitHub Actions publica a imagem versionada no GitHub Container Registry (GHCR) depois que os testes da branch `main` passam.
+
+- Imagem: `ghcr.io/leonardocorreia08/healthsense-ai:1.0.0`
+- Imagem identificada pelo commit: `ghcr.io/leonardocorreia08/healthsense-ai:sha-<commit>`
+
+Para baixar a versão principal:
+
+```powershell
+docker pull ghcr.io/leonardocorreia08/healthsense-ai:1.0.0
+```
+
+O pacote precisa estar com visibilidade pública para que avaliadores consigam baixá-lo sem autenticação. A configuração é feita em **Packages > healthsense-ai > Package settings > Change visibility > Public**.
 
 ## Executar no computador
 
